@@ -1,0 +1,210 @@
+:root {
+    --bg: #f5f5f5;
+    --fg: #003366;
+    --date: #555;
+    --button-bg: #e0e0e0;
+    --button-fg: #000;
+    --border-color: rgba(0,0,0,0.12);
+}
+
+[data-theme="dark"] {
+    --bg: #121212;
+    --fg: #00ffff;
+    --date: #aaa;
+    --button-bg: #2d2d2d;
+    --button-fg: #fff;
+    --border-color: rgba(255,255,255,0.12);
+}
+
+/* Add transition for smooth theme switching */
+* {
+    transition: background-color 0.3s, color 0.3s;
+}
+
+*{box-sizing:border-box;font-family: "Segoe UI", Roboto, Arial, sans-serif}
+html,body{
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+}
+.menu{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:transparent}
+.menu .btn{margin:0 6px}
+.digital-clock{font-weight:700;font-size:3rem}
+.date-label{color:var(--date)}
+.container{padding:10px;height:calc(100% - 72px);display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab{padding:10px 14px;border-radius:6px;background:var(--button-bg);color:var(--button-fg);border:none;cursor:pointer}
+.tab.active{outline:2px solid rgba(0,0,0,0.08);box-shadow:0 2px 6px rgba(0,0,0,0.06)}
+.panel{display:none;flex:1;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;width:100%;position:relative}
+.panel.active{display:flex}
+.clock-area{display:flex;align-items:center;justify-content:center;width:100%;height:60vh;position:relative}
+.time-label{font-size:22vmin;font-weight:800}
+/* biztosítjuk, hogy ne lógjon ki a panelből */
+.clock-area .time-label{max-height:100%;line-height:0.95}
+.analog {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(90vw, 90vh);
+    height: min(90vw, 90vh);
+    max-width: 800px;
+    max-height: 800px;
+}
+.btn{background:var(--button-bg);color:var(--button-fg);border:none;padding:8px 12px;border-radius:6px;cursor:pointer}
+.btn.small{padding:6px 8px;font-size:0.9rem}
+.controls{margin:12px;display:flex;gap:8px}
+.time-big{font-size:8vmin;font-weight:700;margin-top:20px}
+.lap-list{width:100%;max-width:900px;padding:10px;max-height:40vh}
+.lap-list ul, .alarm-list ul{list-style:none;padding:0;margin:6px 0;max-height:calc(100% - 30px);overflow-y:auto}
+.lap-list li, .alarm-list li{padding:6px 8px;border-bottom:1px solid var(--border-color)}
+.set-time{display:flex;gap:8px;align-items:center}
+.set-time label{font-size:0.95rem}
+.set-time input{width:64px;padding:6px;border-radius:4px;border:1px solid var(--border-color);text-align:center;background: var(--button-bg); color: var(--button-fg);}
+.alarm-area{display:flex;width:100%;gap:20px;height:60vh;overflow:hidden}
+.alarm-list{flex:1;overflow-y:auto;max-height:100%}
+.alarm-controls{width:320px}
+.controls-vertical{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.msg{color:var(--date);margin-top:8px}
+
+/* Improve touch experience */
+button, .tab, .btn, input {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+
+/* Larger touch targets on small screens */
+@media (max-width:800px){
+	.menu{flex-direction:column;align-items:center;gap:8px;padding:12px}
+	.menu .left, .menu .right, .menu .center{display:flex;align-items:center;gap:8px}
+	.digital-clock{font-size:2.2rem}
+	.tab{padding:12px 16px;font-size:1rem}
+	.btn{padding:12px 14px;font-size:1rem;border-radius:10px}
+	.time-label{font-size:18vmin}
+	.time-big{font-size:10vmin}
+	.set-time input{width:72px;padding:10px}
+	.alarm-controls{width:100%}
+	.analog{width:98%;height:98%}
+}
+
+/* further small-screen tuning */
+@media (max-width:480px){
+	.digital-clock{font-size:1.6rem}
+	.tab{padding:10px 12px;font-size:0.95rem}
+	.btn{padding:10px 12px;font-size:0.95rem}
+	.time-big{font-size:9vmin}
+	.time-label{font-size:16vmin}
+}
+
+.clock-top {
+    display: flex;
+    gap: 8px;
+}
+
+.draw-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* Device selector - update z-index and background */
+.device-selector {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.9);
+    display: none; /* Initially hidden, JS will show it */
+    align-items: center;
+    justify-content: center;
+    z-index: 9999; /* Ensure it's always on top */
+}
+
+.device-dialog {
+    background: var(--bg);
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.device-dialog h2 {
+    margin: 0 0 20px 0;
+    color: var(--fg);
+}
+
+/* Phone-specific styles */
+[data-device="phone"] .menu {
+    padding: 8px;
+}
+
+[data-device="phone"] .fsBtn {
+    display: none;
+}
+
+[data-device="phone"] .digital-clock {
+    font-size: 2rem;
+}
+
+[data-device="phone"] .btn {
+    padding: 12px 16px;
+    font-size: 1.1rem;
+}
+
+/* Phone: allow page and container scrolling, smoother touch scrolling */
+[data-device="phone"],
+[data-device="phone"] html,
+[data-device="phone"] body {
+    overflow: auto !important;
+    height: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Make main container flexible on phone so it can grow and scroll */
+[data-device="phone"] .container {
+    height: auto;
+    min-height: calc(100vh - 72px);
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Panels should allow their content to determine height on phone */
+[data-device="phone"] .panel {
+    overflow: visible;
+    min-height: 0;
+}
+
+/* Alarm / lap lists already scroll; ensure they can on phone */
+[data-device="phone"] .lap-list,
+[data-device="phone"] .alarm-list {
+    max-height: none;
+}
+
+/* Ensure analog canvas doesn't force page overflow; allow it to scale */
+[data-device="phone"] .analog {
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    margin: 0 auto;
+    width: min(90vw, 60vh);
+    height: auto;
+    max-width: 90vw;
+    max-height: 60vh;
+    display: block;
+}
+
+[data-device="phone"] .clock-area {
+    height: auto;
+    min-height: 40vh; /* biztosít egy ésszerű magasságot telefonon */
+    padding: 12px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
